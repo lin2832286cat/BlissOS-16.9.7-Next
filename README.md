@@ -14,6 +14,17 @@
 | `fixer` | ARM 转译层（**libndk_translation 0.2.3 + libndk_fixer**，arm32 + arm64 双 ABI） |
 | `v17` | ISO 第 17 代 |
 
+## 启动底座
+
+本版本的 initrd 启动底座（`v30.15_i075`）源码在独立仓库维护：
+
+👉 **[bliss-base](https://github.com/lin2832286cat/bliss-base)** — BlissOS 启动底座（函数劫持 + 插件化架构）
+
+- **用意**：官方 `init` 脚本在定制中膨胀失控（12KB → 88KB），底座用「函数劫持」把 80+ 补丁收敛进独立的 `/bliss` 目录，官方 `init` 只加 3 处 `source /bliss/bliss.sh`，后期只维护 `/bliss` 一个目录；
+- **内容**：底座源码（5 主脚本 + 8 库 + 11 插件 + 6 钩子）、构建脚本、init 接入点，以及架构 / 修补记录 / 铁律 / 可移植性 / ARM64 转译层 5 篇文档。
+
+本仓库是**定制版本的项目主页**；底座源码的独立分发、版本管理与文档见 [bliss-base](https://github.com/lin2832286cat/bliss-base)。
+
 ## 为什么会修补
 
 BlissOS 16.9.7 官方版在实机上存在一系列问题，本版本围绕「让系统真正可用」逐层修补：
