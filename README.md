@@ -54,6 +54,25 @@ BlissOS 16.9.7 官方版在实机上存在一系列问题，本版本围绕「�
 本版本（v17）的转译层是 **旧引擎 libndk_translation 0.2.3 + libndk_fixer**，支持 arm32 + arm64。
 后续版本换用了新引擎（Digitalis / AOTC-NG），不再保留 arm32 兼容。**v17 是换引擎前最后一个双 ABI 基线。**
 
+## 相关仓库与下载
+
+本定制版本由以下独立仓库组成，各自维护：
+
+| 仓库 | 定位 | 发行版下载 |
+|---|---|---|
+| [bliss-base](https://github.com/lin2832286cat/bliss-base) | 启动底座源码（函数劫持 + 插件化） | 源码仓库 |
+| [sukisu-ultra-blissos-kernel](https://github.com/lin2832286cat/sukisu-ultra-blissos-kernel) | SukiSU Ultra 内核（6.1.112-gloria-xanmod1） | [kernel.img](https://github.com/lin2832286cat/sukisu-ultra-blissos-kernel/releases/download/v1.0.0/kernel.img) |
+| [sukisu-ultra-blissos-driver-modules](https://github.com/lin2832286cat/sukisu-ultra-blissos-driver-modules) | 驱动模块集（3562 个 .ko，支持单文件获取） | [modules-6.1.112-gloria-xanmod1.tar.gz](https://github.com/lin2832286cat/sukisu-ultra-blissos-driver-modules/releases/download/v1.0.0/modules-6.1.112-gloria-xanmod1.tar.gz) |
+
+### 本仓库文件
+
+| 文件 | 说明 |
+|---|---|
+| [README.md](README.md) | 本说明 |
+| [CHANGELOG.md](CHANGELOG.md) | 变更记录 |
+| [LICENSE](LICENSE) | GPL-3.0 |
+| [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | 第三方组件声明 |
+
 ## 许可证
 
 底座脚本 GPL-3.0；AOSP 组件 Apache-2.0；Android-Generic Project GPL-2.0。
