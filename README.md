@@ -1,25 +1,45 @@
-# AOTC-NG · BlissOS 16.9.7 适配分支
+# BlissOS 16.9.7 Next
 
-在 **BlissOS 16.9.7（Android 13，x86_64）** 上运行 ARM64 应用的 native bridge 转译层，
-基于上游 [AOTC-NG](https://github.com/YHYxxc/AOTC-NG)（GPL-3.0）。
+基于 **BlissOS 16.9.7（Android 13，x86_64，20241011 官方构建）** 的定制版本。
 
-## 定位
+## 版本
 
-- 上游 AOTC-NG 仅在 Android 16 QPR2 / 17 上验证，本分支目标 **Android 13**；
-- 把 AOTC-NG（ScarletNX AOT 静态预编译 + JIT 补编）适配到 BlissOS 16.9.7；
-- 使用 A13 guest 库（237 个）替代上游 guest 库，并补齐 SELinux 标签（`libaotc.so` 与 `aotc/guest/`）。
+`BlissOS-A-fixed.v30.15_i075-mesa26.0.8-cncompat-fixer-v17`
 
-## 为什么需要
+| 字段 | 含义 |
+|---|---|
+| `v30.15_i075` | initrd 插件化底座（函数劫持 + 8 库 11 插件 6 钩子，80+ 补丁） |
+| `mesa26.0.8` | GPU 驱动（Mesa 26.0.8） |
+| `cncompat` | 中文应用兼容 |
+| `fixer` | ARM 转译层（**libndk_translation 0.2.3 + libndk_fixer**，arm32 + arm64 双 ABI） |
+| `v17` | ISO 第 17 代 |
 
-BlissOS 16.9.7 是 x86_64 的 Android 13，官方不含可用的 ARM64 转译层。
-本分支让第三方 arm64 应用（闲鱼 / 红果短剧 / 小红书 / 微软三件套等）在该系统上运行。
+## 为什么会修补
+
+BlissOS 16.9.7 官方版在实机上存在一系列问题，本版本围绕「让系统真正可用」逐层修补：
+
+1. **启动底座**：官方 init 脚本在定制过程中膨胀失控（12KB → 88KB），每改一处都要翻遍整个脚本。
+   重构为「函数劫持 + 插件化」，官方 init 只加 3 行接入点，后期只维护独立的 `/bliss` 目录。
+
+2. **GPU 驱动**：官方 Mesa 版本在虚拟/实机上找不到 OpenGL ES，交叉编译 Mesa 26.0.8 并同源化 7 个库。
+
+3. **中文应用兼容**：BlissOS 16.9.7 的 linkerconfig 把 `/system/lib64/arm64` 混入 x86_64 的 sphal
+   namespace，导致大批应用 `gralloc-mapper missing` 崩溃；修复为二进制等长替换（`arm64`→`armzz`，等价官方 revert 58c81f6）。
+
+4. **ARM 转译层**：x86_64 系统要跑 arm 应用必须有 native bridge。本版本使用 **libndk_translation 0.2.3
+   （旧引擎）+ libndk_fixer**（包名白名单 + SIGSEGV 拦截 + 32 位透明版），是**换新转译引擎前**的
+   双 ABI（arm32 + arm64）基线版本。
+
+5. **外设驱动**：外置 AIC8800 蓝牙（`chip_mcu_id=1` 修订版）需 legacy-mcu1 驱动 + SDK V3 固件才能初始化。
+
+6. **日志落盘**：live/本地模式的崩溃日志（tombstone/dropbox）此前开机后即停止同步，改为持续落盘以便取证。
+
+## 转译层说明（重要）
+
+本版本（v17）的转译层是 **旧引擎 libndk_translation 0.2.3 + libndk_fixer**，支持 arm32 + arm64。
+后续版本换用了新引擎（Digitalis / AOTC-NG），不再保留 arm32 兼容。**v17 是换引擎前最后一个双 ABI 基线。**
 
 ## 许可证
 
-**GPL-3.0-or-later**（继承自 AOTC-NG 与 ScarletNX）。
-本分支所有修改同样以 GPL-3.0-or-later 分发。
-
-## 上游
-
-- [AOTC-NG](https://github.com/YHYxxc/AOTC-NG)（YHYxxc）
-- [ScarletNX](https://github.com/ScarletNX)
+底座脚本 GPL-3.0；AOSP 组件 Apache-2.0；Android-Generic Project GPL-2.0。
+`libndk_translation` 为 Google 专有再分发组件，仅限个人使用，未获商业许可不得公开/商用分发。
