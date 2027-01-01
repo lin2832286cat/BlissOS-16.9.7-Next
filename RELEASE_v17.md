@@ -85,7 +85,32 @@ BlissOS-A-fixed.v30.15_i075-mesa26.0.8-cncompat-fixer-v17
 | gralloc-mapper missing | BlissOS 16.9.7 linkerconfig 把 `/system/lib64/arm64` 混进 x86_64 sphal namespace | 二进制等长替换 `arm64` → `armzz`（7 处，等价官方 revert 58c81f6） |
 | AIC8800 蓝牙 | 芯片 `chip_mcu_id=1` 修订版，main 驱动缺 MCU1 cache fix | 重编 legacy-mcu1 `aic_load_fw.ko` + 换 SDK V3 固件 |
 
-### ④ 转译层 fixer（换引擎前的最后形态）
+### ④ 音视频解码器修补（mydv 视频播放根治）
+
+**现象**：mydv 等播放器无法播放视频（黑屏/崩溃）。
+
+**根因链**（视频轨 + 音频轨两条独立链路同时坏）：
+
+| 轨道 | 默认解码器 | 失败原因 |
+|---|---|---|
+| 视频 H.264 | `c2.android.avc.decoder`（AOSP 软解） | 崩溃：`gralloc-mapper is missing` |
+| 音频 AAC | `OMX.ffmpeg.aac.decoder`（FFMPEG 软解） | 未注册：`media_codecs_ffmpeg.xml` 的 `<Limit>` 标签位置错误（44/45/49/50 行） |
+
+**`gralloc-mapper is missing` 的真根因（治本定位）**：
+
+BlissOS 16.9.7 的 linkerconfig 把 `/system/lib64/arm64` 混进 x86_64 的 sphal namespace → x86 HAL 加载到 arm64 的 libcutils → `libbase.so is for EM_AARCH64 instead of EM_X86_64` → `gralloc-mapper is missing`。这是 BlissOS 官方已知 bug（官方 revert `58c81f6` 移除 arm64）。
+
+**修复（v14 落地、v17 继承）**：
+
+- 二进制等长替换 `arm64` → `armzz`（7 处，等价官方 revert `58c81f6`），让 gralloc4 mapper 正确注册 `instance 'default'` → 视频软解（`c2.android.avc.decoder`）恢复；
+- 备选绕开方案（未采用，均为治标）：`FFMPEG_CODEC2_PREFER=1` 强制 FFMPEG codec2 解码、修 ffmpeg XML 的 `<Limit>` 标签——最终选择治本（修 gralloc 本身，让所有软件都能软解）。
+
+**关联：相机 HAL（未进 v17，待立项）**：
+
+- 后置摄像头（YUYV-only）被 external camera HAL 的 MJPG-only 限制拒绝 → 第三方 app 报 `No rear-facing camera detected`；
+- 根治需重编 external camera HAL 加 YUYV 支持。
+
+### ⑤ 转译层 fixer（换引擎前的最后形态）
 
 ```
 libndk_translation 0.2.3（旧引擎，Android 11/12 时代，arm32 + arm64 双支持）
@@ -103,7 +128,7 @@ libndk_translation 0.2.3（旧引擎，Android 11/12 时代，arm32 + arm64 双�
 | 闲鱼 `com.taobao.idlefish` | arm64 | ANR | 旧引擎卡死 |
 | 抖音（极速版）`com.ss.android.ugc.livelite` | arm64 | libsm_loader.so 加固壳 SIGABRT | 字节跳动 SO 加固壳 + 旧引擎冲突 |
 
-### ⑤ 日志落盘（v17 这一代的收尾改动）
+### ⑥ 日志落盘（v17 这一代的收尾改动）
 
 v16 → v17 的核心 diff = **live/本地崩溃日志持续落盘**：
 - 守护 `boot_completed` 后不再 `exit 0`，改每 120s 同步 tombstone/dropbox 直到关机；
@@ -111,7 +136,7 @@ v16 → v17 的核心 diff = **live/本地崩溃日志持续落盘**：
 
 > 这一代改动的目的，恰恰是为了抓后续换引擎后的崩溃证据——v17 是"把取证能力补全"的最后一块。
 
-### ⑥ 内核 root 方案
+### ⑦ 内核 root 方案
 
 原版 BlissOS 16.9.7 使用 KernelSU 内核 + 旧管理器，本版本替换为 **SukiSU Ultra 内核 + 最新管理器**：
 - SukiSU Ultra 是 KernelSU 的社区增强分支，内置 KPM + Zygisk + Magic Mount；
