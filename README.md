@@ -45,6 +45,10 @@ BlissOS 16.9.7 官方版在实机上存在一系列问题，本版本围绕「�
 
 6. **日志落盘**：live/本地模式的崩溃日志（tombstone/dropbox）此前开机后即停止同步，改为持续落盘以便取证。
 
+7. **内核 root 方案**：原版 BlissOS 16.9.7 使用 KernelSU 内核 + 旧管理器，本版本替换为
+   **SukiSU Ultra 内核 + 最新管理器**。SukiSU Ultra 是 KernelSU 的社区增强分支，内置 KPM（内核补丁模块）+
+   Zygisk + Magic Mount，对**非 GKI 内核**兼容性更好——而 BlissOS 16.9.7 正是非 GKI 内核。
+
 ## 转译层说明（重要）
 
 本版本（v17）的转译层是 **旧引擎 libndk_translation 0.2.3 + libndk_fixer**，支持 arm32 + arm64。
